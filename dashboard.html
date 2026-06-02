@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ValorBiz — Dashboard Financiero</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--navy:#0b1f4b;--navy2:#122660;--accent:#1d4ed8;--gold:#f59e0b;--green:#10b981;--red:#ef4444;--purple:#8b5cf6;--surface:#f8f9fc;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--font:'Sora',sans-serif;--mono:'DM Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--surface);color:var(--text);min-height:100vh;}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;background:rgba(11,31,75,.98);border-bottom:1px solid rgba(255,255,255,.07);}
+.logo{font-size:17px;font-weight:700;color:#fff;}.logo span{color:var(--gold);}
+.nav-r{display:flex;align-items:center;gap:8px;}
+.mode-tag{font-size:11px;color:rgba(255,255,255,.45);background:rgba(255,255,255,.07);padding:4px 10px;border-radius:99px;}
+.bsm{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:var(--font);}
+.bsm.ghost{background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);}
+.bsm.ghost:hover{background:rgba(255,255,255,.15);color:#fff;}
+.bsm.gold{background:var(--gold);color:var(--navy);}
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:100vh;padding-top:58px;}
+/* SIDEBAR */
+.sidebar{background:#fff;border-right:1px solid var(--border);position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;display:flex;flex-direction:column;}
+.sb-head{padding:.9rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.sb-title{font-size:13px;font-weight:700;color:var(--navy);}
+.cc{background:var(--accent);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:2px 8px;}
+.sb-search{padding:.65rem 1rem;border-bottom:1px solid var(--border);}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:13px;font-family:var(--font);outline:none;color:var(--text);}
+.sb-search input:focus{border-color:var(--accent);}
+.sb-search input::placeholder{color:#b0b8c8;}
+.sb-list{flex:1;overflow-y:auto;}
+.ci{padding:10px 1.1rem;border-bottom:1px solid #f8fafc;cursor:pointer;transition:background .15s;}
+.ci:hover{background:#f8fafc;}
+.ci.active{background:rgba(29,78,216,.06);border-left:3px solid var(--accent);}
+.ci-name{font-size:13px;font-weight:600;color:var(--navy);}
+.ci-co{font-size:11px;color:var(--muted);margin-top:1px;}
+.ci-foot{display:flex;justify-content:space-between;align-items:center;margin-top:5px;}
+.ci-rev{font-size:12px;font-weight:700;color:var(--accent);font-family:var(--mono);}
+.ci-pkg{font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;}
+.pkg-self{background:#f1f5f9;color:var(--muted);}
+.pkg-entrepreneur{background:#dbeafe;color:#1e40af;}
+.pkg-enterprise{background:#fef3c7;color:#92400e;}
+.sb-empty{padding:2rem;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;}
+.sb-foot{padding:.65rem 1rem;border-top:1px solid var(--border);}
+.sb-foot a{font-size:12px;color:var(--accent);text-decoration:none;font-weight:500;}
+/* MAIN */
+main{overflow-y:auto;padding:1.5rem;}
+/* CONFIG PANEL */
+.cfg-wrap{max-width:520px;margin:3rem auto;}
+.cfg-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:2rem;}
+.cfg-card h2{font-size:1.25rem;font-weight:700;color:var(--navy);margin-bottom:.5rem;}
+.cfg-card p{font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;}
+.cf{margin-bottom:12px;}
+.cf label{font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em;}
+.cf input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:9px 11px;font-size:12px;color:var(--text);font-family:var(--mono);outline:none;}
+.cf input:focus{border-color:var(--accent);}
+.cfg-btns{display:flex;gap:10px;margin-top:1.25rem;}
+.cbtn{flex:1;padding:10px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:var(--font);}
+.cbtn.primary{background:var(--accent);color:#fff;}
+.cbtn.secondary{background:var(--surface);color:var(--muted);border:1px solid var(--border);}
+.sql-code{background:#1e293b;border-radius:8px;padding:1rem;margin-top:1.25rem;font-size:11px;font-family:var(--mono);color:#94a3b8;line-height:1.7;white-space:pre-wrap;overflow-x:auto;}
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:12px;color:var(--muted);}
+.empty svg{opacity:.15;}
+.empty h3{font-size:16px;font-weight:600;color:var(--navy);}
+.empty p{font-size:13px;max-width:280px;line-height:1.6;}
+/* HERO CARD */
+.ch{background:var(--navy);border-radius:12px;padding:1.2rem 1.5rem;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;margin-bottom:1.2rem;}
+.ch-name{font-size:17px;font-weight:700;color:#fff;}
+.ch-meta{font-size:12px;color:rgba(255,255,255,.42);margin-top:3px;}
+.ch-vl{font-size:10px;color:rgba(255,255,255,.42);text-align:right;text-transform:uppercase;letter-spacing:.06em;}
+.ch-vn{font-size:26px;font-weight:700;color:var(--gold);text-align:right;font-family:var(--mono);}
+.ch-vr{font-size:11px;color:rgba(255,255,255,.3);text-align:right;margin-top:2px;}
+/* KPIS */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:1.2rem;}
+.kpi{background:#fff;border-radius:9px;padding:12px 14px;border-top:2px solid var(--accent);}
+.kpi.g{border-top-color:var(--green);}
+.kpi.gold{border-top-color:var(--gold);}
+.kpi.p{border-top-color:var(--purple);}
+.kl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
+.kv{font-size:20px;font-weight:700;color:var(--navy);font-family:var(--mono);}
+.ks{font-size:11px;color:var(--muted);margin-top:2px;}
+.ks.up{color:var(--green);}
+/* TWO COL */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:1.2rem;}
+.panel{background:#fff;border-radius:9px;padding:1.1rem 1.2rem;border:1px solid var(--border);}
+.pt{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+/* VAL */
+.vr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid #f1f5f9;}
+.vr:last-of-type{border-bottom:none;}
+.vm{color:var(--muted);}
+.va{font-weight:700;color:var(--navy);font-family:var(--mono);}
+.vr.tot{border-top:1px solid var(--border);padding-top:10px;margin-top:4px;}
+.vr.tot .vm{font-weight:700;color:var(--navy);font-size:14px;}
+.vr.tot .va{color:var(--accent);font-size:16px;}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 6px;border-radius:99px;}
+.bg-b{background:#dbeafe;color:#1e40af;}
+.bg-g{background:#d1fae5;color:#065f46;}
+.bg-a{background:#fef3c7;color:#92400e;}
+/* BAR */
+.br{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.bl{font-size:11px;color:var(--muted);width:80px;flex-shrink:0;}
+.bt{flex:1;height:7px;background:var(--surface);border-radius:99px;overflow:hidden;}
+.bf{height:100%;border-radius:99px;}
+.bv{font-size:11px;font-weight:700;color:var(--navy);width:52px;text-align:right;flex-shrink:0;font-family:var(--mono);}
+/* PROJ */
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.2rem;}
+.pc{background:#fff;border-radius:9px;padding:10px;text-align:center;border:1px solid var(--border);}
+.pc.fut{border-style:dashed;}
+.py{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.pv{font-size:15px;font-weight:700;color:var(--navy);font-family:var(--mono);}
+.pp{font-size:11px;color:var(--green);margin-top:3px;font-weight:600;}
+/* CHART */
+.chart-panel{background:#fff;border:1px solid var(--border);border-radius:9px;padding:1rem;margin-bottom:1.2rem;position:relative;height:200px;}
+/* SCORE */
+.sc-row{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.sc-num{font-size:28px;font-weight:700;color:var(--navy);font-family:var(--mono);}
+.sc-lbl{font-size:12px;color:var(--muted);}
+.sc-desc{font-size:13px;color:var(--text);font-weight:500;}
+/* RISK */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ri{display:flex;align-items:flex-start;gap:8px;background:var(--surface);border-radius:7px;padding:8px 10px;}
+.rd{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.rt{font-size:12px;color:var(--muted);line-height:1.5;}
+.rt strong{color:var(--text);display:block;}
+/* PL TABLE */
+.pl-wrap{background:#fff;border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:1.2rem;}
+table{width:100%;font-size:12px;border-collapse:collapse;}
+th{background:var(--surface);font-size:10px;font-weight:700;color:var(--muted);text-align:left;padding:7px 11px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.05em;}
+td{padding:7px 11px;border-bottom:1px solid #f8fafc;color:var(--navy);}
+tr.sect td{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:#fafbfc;padding-top:10px;font-weight:700;border-top:1px solid var(--border);}
+tr.tot td{font-weight:700;background:var(--surface);}
+.tr{text-align:right;font-family:var(--mono);}
+.green{color:var(--green);font-weight:700;}
+@media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;max-height:280px;}.two{grid-template-columns:1fr;}.pgrid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Valor<span>Biz</span> <span style="font-size:12px;font-weight:400;color:rgba(255,255,255,.3);margin-left:6px;">Dashboard</span></div>
+  <div class="nav-r">
+    <span class="mode-tag" id="mode-tag">Cargando...</span>
+    <button class="bsm ghost" onclick="showCfg()">⚙ Supabase</button>
+    <button class="bsm gold" onclick="window.open('landing.html')">+ Nuevo cliente</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <span class="sb-title">Clientes</span>
+      <span class="cc" id="cc">0</span>
+    </div>
+    <div class="sb-search"><input type="text" id="search" placeholder="Buscar..." oninput="filterClients()"/></div>
+    <div class="sb-list" id="sb-list"><div class="sb-empty">Cargando clientes...</div></div>
+    <div class="sb-foot"><a href="landing.html" target="_blank">← Ir al landing page</a></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+    <!-- CONFIG -->
+    <div id="cfg" style="display:none;">
+      <div class="cfg-wrap">
+        <div class="cfg-card">
+          <h2>⚙ Conectar Supabase</h2>
+          <p>Ingresa tus credenciales una sola vez. Se guardan en tu navegador y el dashboard las usa automáticamente siempre.</p>
+          <div class="cf"><label>URL del Proyecto</label><input id="sb-url" placeholder="https://xxxx.supabase.co"/></div>
+          <div class="cf"><label>Anon Key (pública)</label><input id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."/></div>
+          <div class="cfg-btns">
+            <button class="cbtn secondary" onclick="usarDemo()">Usar datos demo</button>
+            <button class="cbtn primary" onclick="conectar()">Guardar y conectar</button>
+          </div>
+          <div style="margin-top:1.5rem;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">SQL para crear la tabla en Supabase → SQL Editor:</div>
+          <div class="sql-code">create table valuaciones (
+  id bigserial primary key,
+  name text, company text, email text,
+  whatsapp text, sector text, employees text,
+  package text, package_amount numeric,
+  payment_status text default 'pending',
+  y1_revenue numeric default 0, y1_cogs numeric default 0,
+  y1_payroll numeric default 0, y1_marketing numeric default 0,
+  y1_tech numeric default 0,   y1_other numeric default 0,
+  y2_revenue numeric default 0, y2_cogs numeric default 0,
+  y2_payroll numeric default 0, y2_marketing numeric default 0,
+  y2_tech numeric default 0,   y2_other numeric default 0,
+  y3_revenue numeric default 0, y3_cogs numeric default 0,
+  y3_payroll numeric default 0, y3_marketing numeric default 0,
+  y3_tech numeric default 0,   y3_other numeric default 0,
+  created_at timestamptz default now()
+);
+alter table valuaciones enable row level security;
+create policy "insert_public" on valuaciones
+  for insert with check (true);
+create policy "read_all" on valuaciones
+  for select using (true);</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPTY -->
+    <div id="empty">
+      <div class="empty">
+        <svg width="60" height="60" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <h3>Selecciona un cliente</h3>
+        <p>Haz clic en cualquier cliente de la lista para ver su análisis financiero completo.</p>
+      </div>
+    </div>
+
+    <!-- ANALYSIS -->
+    <div id="analysis" style="display:none;"></div>
+  </main>
+</div>
+
+<script>
+// ─── CONFIGURA AQUÍ ─────────────────────────────────────────────
+const SUPABASE_URL = localStorage.getItem('vb_url') || 'https://TU_PROYECTO.supabase.co';
+const SUPABASE_KEY = localStorage.getItem('vb_key') || 'TU_ANON_KEY_AQUI';
+// ────────────────────────────────────────────────────────────────
+
+let allClients = [], activeIdx = null;
+let chartI = null, scoreI = null;
+
+// ── INIT ─────────────────────────────────────────────────────────
+// Orden correcto: cargar datos → renderizar sidebar → LUEGO autoselect
+window.onload = async function() {
+  const sbUrl = localStorage.getItem('vb_url');
+  const sbKey = localStorage.getItem('vb_key');
+
+  if (sbUrl && sbKey) {
+    setTag('Supabase conectado');
+    await cargarDeSupabase();   // espera a que allClients esté lleno
+  } else {
+    setTag('Modo local');
+    cargarLocal();              // síncrono, allClients listo al retornar
+  }
+
+  // Ahora sí el sidebar ya está en el DOM → autoselect seguro
+  autoSelectPending();
+};
+
+function setTag(t) { document.getElementById('mode-tag').textContent = t; }
+
+// ── SUPABASE ─────────────────────────────────────────────────────
+async function cargarDeSupabase() {
+  try {
+    const url = localStorage.getItem('vb_url');
+    const key = localStorage.getItem('vb_key');
+    const res = await fetch(
+      `${url}/rest/v1/valuaciones?order=created_at.desc&limit=200`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    // Mezcla con clientes guardados localmente (pagaron antes de conectar Supabase)
+    const local = getLocal();
+    const emails = new Set(data.map(c => c.email));
+    const extra  = local.filter(c => !emails.has(c.email));
+    allClients = [...data, ...extra];
+    renderSidebar();           // ← sidebar montado ANTES de autoSelectPending
+  } catch(e) {
+    console.warn('Supabase error:', e.message);
+    setTag('Sin conexión — usando local');
+    cargarLocal();
+  }
+}
+
+// ── LOCAL (bridge localStorage desde landing) ─────────────────────
+function getLocal() {
+  try { return JSON.parse(localStorage.getItem('vb_all_clients') || '[]'); } catch(e) { return []; }
+}
+
+function cargarLocal() {
+  const local = getLocal();
+  if (local.length) {
+    allClients = local;
+    setTag('Datos locales');
+  } else {
+    allClients = demoData();
+    setTag('Datos demo');
+  }
+  renderSidebar();             // ← sidebar montado ANTES de autoSelectPending
+}
+
+// ── AUTO-SELECT: cliente recién llegado del landing ───────────────
+// El landing guarda 'vb_pending_client' en localStorage ANTES de abrir
+// esta ventana. Aquí lo detectamos, lo insertamos si hace falta y
+// lo seleccionamos automáticamente — sin race condition.
+function autoSelectPending() {
+  const raw = localStorage.getItem('vb_pending_client');
+  if (!raw) {
+    // Sin cliente pendiente: seleccionar el primero si existe
+    if (allClients.length && activeIdx === null) selectClient(0);
+    return;
+  }
+  localStorage.removeItem('vb_pending_client'); // consumir el token
+  try {
+    const pending = JSON.parse(raw);
+    // ¿Ya está en la lista (Supabase lo devolvió)?
+    let idx = allClients.findIndex(c => c.email === pending.email);
+    if (idx < 0) {
+      // No está aún → insertarlo al tope y re-renderizar
+      pending.id = pending.id || Date.now();
+      allClients.unshift(pending);
+      renderSidebar();
+      idx = 0;
+    }
+    selectClient(idx);
+  } catch(e) {
+    if (allClients.length) selectClient(0);
+  }
+}
+
+// ── SIDEBAR ─────────────────────────────────────────────────────
+function renderSidebar(list) {
+  list = list || allClients;
+  document.getElementById('cc').textContent = list.length;
+  const sb = document.getElementById('sb-list');
+  if (!list.length) {
+    sb.innerHTML = '<div class="sb-empty">Sin clientes aún.<br>Cuando alguien pague en el landing<br>aparecerá aquí automáticamente.</div>';
+    return;
+  }
+  sb.innerHTML = list.map((c, i) => {
+    const realIdx = allClients.indexOf(c);
+    const pkg = c.package || 'self';
+    return `<div class="ci${activeIdx===realIdx?' active':''}" id="ci-${realIdx}" onclick="selectClient(${realIdx})">
+      <div class="ci-name">${c.company || c.name}</div>
+      <div class="ci-co">${c.name}</div>
+      <div class="ci-foot">
+        <span class="ci-rev">$${Math.round((c.y3_revenue||0)/1000)}K</span>
+        <span class="ci-pkg pkg-${pkg}">${pkg.charAt(0).toUpperCase()+pkg.slice(1)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterClients() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const f = allClients.filter(c =>
+    (c.name||'').toLowerCase().includes(q) ||
+    (c.company||'').toLowerCase().includes(q) ||
+    (c.email||'').toLowerCase().includes(q)
+  );
+  renderSidebar(f);
+}
+
+function selectClient(idx) {
+  activeIdx = idx;
+  document.querySelectorAll('.ci').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('ci-'+idx);
+  if (el) el.classList.add('active');
+  document.getElementById('cfg').style.display = 'none';
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('analysis').style.display = 'block';
+  renderAnalysis(allClients[idx]);
+}
+
+// ── CONFIG ───────────────────────────────────────────────────────
+function showCfg() {
+  document.getElementById('cfg').style.display = 'block';
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('analysis').style.display = 'none';
+  document.getElementById('sb-url').value = localStorage.getItem('vb_url') || '';
+  document.getElementById('sb-key').value = localStorage.getItem('vb_key') || '';
+}
+function conectar() {
+  const u = document.getElementById('sb-url').value.trim();
+  const k = document.getElementById('sb-key').value.trim();
+  if (!u||!k) return alert('Ingresa URL y Key');
+  localStorage.setItem('vb_url', u);
+  localStorage.setItem('vb_key', k);
+  document.getElementById('cfg').style.display = 'none';
+  setTag('Supabase conectado');
+  cargarDeSupabase().then(() => autoSelectPending());
+}
+function usarDemo() {
+  allClients = demoData();
+  setTag('Datos demo');
+  renderSidebar();
+  document.getElementById('cfg').style.display = 'none';
+  selectClient(0);
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+const fmt  = n => '$' + Math.round(n||0).toLocaleString('en-US');
+const fmtK = n => '$' + Math.round((n||0)/1000) + 'K';
+const pct  = (a,b) => b ? (a/b*100).toFixed(1)+'%' : '0%';
+const cagr = (s,e,y) => s>0 ? ((Math.pow(e/s,1/y)-1)*100).toFixed(1) : '0.0';
+
+// ── RENDER ANALYSIS ──────────────────────────────────────────────
+function renderAnalysis(c) {
+  const y = [
+    {rev:c.y1_revenue||0,cogs:c.y1_cogs||0,pay:c.y1_payroll||0,mkt:c.y1_marketing||0,tech:c.y1_tech||0,oth:c.y1_other||0},
+    {rev:c.y2_revenue||0,cogs:c.y2_cogs||0,pay:c.y2_payroll||0,mkt:c.y2_marketing||0,tech:c.y2_tech||0,oth:c.y2_other||0},
+    {rev:c.y3_revenue||0,cogs:c.y3_cogs||0,pay:c.y3_payroll||0,mkt:c.y3_marketing||0,tech:c.y3_tech||0,oth:c.y3_other||0},
+  ];
+  y.forEach(yr => { yr.cost=yr.cogs+yr.pay+yr.mkt+yr.tech+yr.oth; yr.ebitda=yr.rev-yr.cost; yr.margin=yr.rev?yr.ebitda/yr.rev*100:0; });
+
+  const avgRev=   (y[0].rev+y[1].rev+y[2].rev)/3;
+  const avgEbitda=(y[0].ebitda+y[1].ebitda+y[2].ebitda)/3;
+  const avgMargin=(y[0].margin+y[1].margin+y[2].margin)/3;
+  const sde=avgEbitda*1.033;
+  const cagrV=parseFloat(cagr(y[0].rev,y[2].rev,2));
+  const mult=avgMargin>40?4.5:avgMargin>25?3.5:2.5;
+  const valE=avgEbitda*mult, valS=sde*3.5, valR=avgRev*1.5;
+  const valW=valE*.4+valS*.35+valR*.25;
+  const valLow=avgEbitda*(mult-1), valHigh=avgEbitda*(mult+1);
+  const gr=Math.max(.03,cagrV/100);
+  const p4=y[2].rev*(1+gr),p5=p4*(1+gr),p6=p5*(1+gr*1.5);
+  const scRent=Math.min(100,avgMargin>40?90:avgMargin>25?72:55);
+  const scCagr=Math.min(100,cagrV>15?90:cagrV>7?75:cagrV>0?60:40);
+  const scEff=Math.min(100,Math.max(0,(1-y[2].pay/y[2].rev)*120));
+  const scDiv=55,scDoc=60;
+  const score=Math.round(scRent*.3+scCagr*.25+scEff*.2+scDiv*.15+scDoc*.1);
+  const dt=c.created_at?new Date(c.created_at).toLocaleDateString('es-MX'):'—';
+
+  if(chartI){chartI.destroy();chartI=null;}
+  if(scoreI){scoreI.destroy();scoreI=null;}
+
+  const a=document.getElementById('analysis');
+  a.innerHTML=`
+  <div class="ch">
+    <div>
+      <div class="ch-name">${c.company||c.name}</div>
+      <div class="ch-meta">${c.name} &nbsp;·&nbsp; ${c.email} &nbsp;·&nbsp; ${c.sector||'—'} &nbsp;·&nbsp; ${(c.package||'—').toUpperCase()} &nbsp;·&nbsp; $${c.package_amount||0} USD &nbsp;·&nbsp; ${dt}</div>
+    </div>
+    <div>
+      <div class="ch-vl">Valuación estimada</div>
+      <div class="ch-vn">${fmt(valW)}</div>
+      <div class="ch-vr">Rango: ${fmt(valLow)} — ${fmt(valHigh)}</div>
+    </div>
+  </div>
+
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">EBITDA Promedio</div><div class="kv">${fmtK(avgEbitda)}</div><div class="ks">por año</div></div>
+    <div class="kpi g"><div class="kl">Margen EBITDA</div><div class="kv">${avgMargin.toFixed(1)}%</div><div class="ks ${avgMargin>30?'up':''}">${avgMargin>30?'↑ Saludable':'↓ Mejorable'}</div></div>
+    <div class="kpi gold"><div class="kl">CAGR Ingresos</div><div class="kv">${cagrV}%</div><div class="ks">3 años</div></div>
+    <div class="kpi"><div class="kl">SDE</div><div class="kv">${fmtK(sde)}</div><div class="ks">Beneficio propietario</div></div>
+    <div class="kpi g"><div class="kl">Ratio COGS</div><div class="kv">${pct(y[2].cogs,y[2].rev)}</div><div class="ks">Año 3</div></div>
+    <div class="kpi p"><div class="kl">Efic. Nómina</div><div class="kv">${pct(y[2].pay,y[2].rev)}</div><div class="ks">Nómina/Ingresos</div></div>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <div class="pt">Métodos de valuación</div>
+      <div class="vr"><span class="vm">EBITDA ×${mult}x <span class="badge bg-b">40%</span></span><span class="va">${fmt(valE)}</span></div>
+      <div class="vr"><span class="vm">SDE ×3.5x <span class="badge bg-g">35%</span></span><span class="va">${fmt(valS)}</span></div>
+      <div class="vr"><span class="vm">Revenue ×1.5x <span class="badge bg-a">25%</span></span><span class="va">${fmt(valR)}</span></div>
+      <div class="vr tot"><span class="vm">Valuación ponderada</span><span class="va">${fmt(valW)}</span></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;">Rango: ${fmt(valLow)} — ${fmt(valHigh)}</div>
+    </div>
+    <div class="panel">
+      <div class="pt">Estructura de costos — Año 3</div>
+      ${[['COGS',y[2].cogs,'#1d4ed8'],['Nómina',y[2].pay,'#10b981'],['Marketing',y[2].mkt,'#f59e0b'],['Tech',y[2].tech,'#8b5cf6'],['Otros',y[2].oth,'#6b7280']].map(([l,v,col])=>`
+        <div class="br"><div class="bl">${l}</div><div class="bt"><div class="bf" style="width:${Math.min(100,(v/y[2].rev*200)).toFixed(0)}%;background:${col};"></div></div><div class="bv">${fmtK(v)}</div></div>`).join('')}
+      <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:6px;display:flex;justify-content:space-between;font-size:12px;">
+        <span style="color:var(--muted);">EBITDA Año 3</span>
+        <span style="font-weight:700;color:var(--green);font-family:var(--mono);">${fmt(y[2].ebitda)} (${y[2].margin.toFixed(1)}%)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pgrid">
+    <div class="pc"><div class="py">Año 3 (base)</div><div class="pv">${fmtK(y[2].rev)}</div><div class="pp" style="color:var(--muted);">Histórico</div></div>
+    <div class="pc fut"><div class="py">Año 4</div><div class="pv">${fmtK(p4)}</div><div class="pp">↑ +${(gr*100).toFixed(1)}%</div></div>
+    <div class="pc fut"><div class="py">Año 5</div><div class="pv">${fmtK(p5)}</div><div class="pp">↑ +${(gr*100).toFixed(1)}%</div></div>
+    <div class="pc fut" style="border-color:var(--gold);"><div class="py">Año 6 (opt.)</div><div class="pv">${fmtK(p6)}</div><div class="pp">↑ +${(gr*1.5*100).toFixed(1)}%</div></div>
+  </div>
+
+  <div class="chart-panel"><canvas id="projChart" aria-label="Ingresos y proyecciones"></canvas></div>
+
+  <div class="two">
+    <div class="panel">
+      <div class="pt">Score de vendibilidad</div>
+      <div class="sc-row">
+        <canvas id="scoreChart" width="70" height="70"></canvas>
+        <div>
+          <div class="sc-num">${score}<span style="font-size:15px;color:var(--muted);">/100</span></div>
+          <div class="sc-desc">${score>=75?'Muy atractivo para compradores':score>=60?'Atractivo con áreas de mejora':'Requiere optimización previa'}</div>
+        </div>
+      </div>
+      ${[['Rentabilidad',scRent,'#10b981'],['Crecimiento',scCagr,'#1d4ed8'],['Eficiencia',Math.round(scEff),'#8b5cf6'],['Diversificación',scDiv,'#f59e0b'],['Documentación',scDoc,'#6b7280']].map(([l,v,col])=>`
+        <div class="br"><div class="bl" style="width:92px;">${l}</div><div class="bt"><div class="bf" style="width:${v}%;background:${col};"></div></div><div class="bv">${v}/100</div></div>`).join('')}
+    </div>
+    <div class="panel">
+      <div class="pt">Factores de riesgo y valor</div>
+      <div class="rgrid">
+        <div class="ri"><div class="rd" style="background:${avgMargin>30?'#10b981':'#f59e0b'};"></div><div class="rt"><strong>Margen ${avgMargin>30?'alto':'medio'}</strong>${avgMargin.toFixed(1)}% prom.</div></div>
+        <div class="ri"><div class="rd" style="background:${cagrV>5?'#10b981':'#ef4444'};"></div><div class="rt"><strong>Crecimiento ${cagrV>5?'positivo':'bajo'}</strong>CAGR ${cagrV}%</div></div>
+        <div class="ri"><div class="rd" style="background:#1d4ed8;"></div><div class="rt"><strong>Revenue</strong>${fmt(y[0].rev)} → ${fmt(y[2].rev)}</div></div>
+        <div class="ri"><div class="rd" style="background:#f59e0b;"></div><div class="rt"><strong>Tech cost</strong>+${cagr(y[0].tech||1,y[2].tech||1,2)}% en 3 años</div></div>
+        <div class="ri"><div class="rd" style="background:#f59e0b;"></div><div class="rt"><strong>Concentración</strong>Evaluar clientes top</div></div>
+        <div class="ri"><div class="rd" style="background:#ef4444;"></div><div class="rt"><strong>Dependencia op.</strong>Rol del propietario</div></div>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
+        💡 Mejorar score puede incrementar el valor hasta <strong style="color:var(--navy);">${fmt(valW*.18)}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="pl-wrap">
+    <table>
+      <thead><tr><th>Concepto</th><th class="tr">Año 1</th><th class="tr">Año 2</th><th class="tr">Año 3</th><th class="tr">Promedio</th><th class="tr">Tendencia</th></tr></thead>
+      <tbody>
+        <tr class="sect"><td colspan="6">Ingresos</td></tr>
+        <tr><td style="padding-left:14px;">Ingresos Totales</td><td class="tr">${fmt(y[0].rev)}</td><td class="tr">${fmt(y[1].rev)}</td><td class="tr">${fmt(y[2].rev)}</td><td class="tr">${fmt(avgRev)}</td><td class="tr"><span class="badge ${cagrV>0?'bg-g':'bg-a'}">↑ +${cagrV}% CAGR</span></td></tr>
+        <tr class="sect"><td colspan="6">Costos</td></tr>
+        <tr><td style="padding-left:14px;">COGS</td><td class="tr">${fmt(y[0].cogs)}</td><td class="tr">${fmt(y[1].cogs)}</td><td class="tr">${fmt(y[2].cogs)}</td><td class="tr">${fmt((y[0].cogs+y[1].cogs+y[2].cogs)/3)}</td><td class="tr"><span class="badge bg-a">↑ ${cagr(y[0].cogs||1,y[2].cogs||1,2)}%</span></td></tr>
+        <tr><td style="padding-left:14px;">Nómina</td><td class="tr">${fmt(y[0].pay)}</td><td class="tr">${fmt(y[1].pay)}</td><td class="tr">${fmt(y[2].pay)}</td><td class="tr">${fmt((y[0].pay+y[1].pay+y[2].pay)/3)}</td><td class="tr"><span class="badge bg-a">↑ ${cagr(y[0].pay||1,y[2].pay||1,2)}%</span></td></tr>
+        <tr><td style="padding-left:14px;">Marketing</td><td class="tr">${fmt(y[0].mkt)}</td><td class="tr">${fmt(y[1].mkt)}</td><td class="tr">${fmt(y[2].mkt)}</td><td class="tr">${fmt((y[0].mkt+y[1].mkt+y[2].mkt)/3)}</td><td class="tr"><span class="badge bg-a">↑ ${cagr(y[0].mkt||1,y[2].mkt||1,2)}%</span></td></tr>
+        <tr><td style="padding-left:14px;">Tech / TI</td><td class="tr">${fmt(y[0].tech)}</td><td class="tr">${fmt(y[1].tech)}</td><td class="tr">${fmt(y[2].tech)}</td><td class="tr">${fmt((y[0].tech+y[1].tech+y[2].tech)/3)}</td><td class="tr"><span class="badge bg-a">↑ ${cagr(y[0].tech||1,y[2].tech||1,2)}%</span></td></tr>
+        <tr><td style="padding-left:14px;">Otros</td><td class="tr">${fmt(y[0].oth)}</td><td class="tr">${fmt(y[1].oth)}</td><td class="tr">${fmt(y[2].oth)}</td><td class="tr">${fmt((y[0].oth+y[1].oth+y[2].oth)/3)}</td><td class="tr"><span class="badge bg-a">↑ ${cagr(y[0].oth||1,y[2].oth||1,2)}%</span></td></tr>
+        <tr class="tot"><td>Gastos Totales</td><td class="tr">${fmt(y[0].cost)}</td><td class="tr">${fmt(y[1].cost)}</td><td class="tr">${fmt(y[2].cost)}</td><td class="tr">${fmt((y[0].cost+y[1].cost+y[2].cost)/3)}</td><td></td></tr>
+        <tr class="sect"><td colspan="6">Resultado</td></tr>
+        <tr class="tot"><td class="green">EBITDA</td><td class="tr green">${fmt(y[0].ebitda)}</td><td class="tr green">${fmt(y[1].ebitda)}</td><td class="tr green">${fmt(y[2].ebitda)}</td><td class="tr green">${fmt(avgEbitda)}</td><td class="tr"><span class="badge bg-g">Estable</span></td></tr>
+        <tr><td style="color:var(--muted);">Margen EBITDA</td><td class="tr green">${y[0].margin.toFixed(1)}%</td><td class="tr green">${y[1].margin.toFixed(1)}%</td><td class="tr green">${y[2].margin.toFixed(1)}%</td><td class="tr green">${avgMargin.toFixed(1)}%</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+
+  setTimeout(() => {
+    const pc = document.getElementById('projChart');
+    if (pc) chartI = new Chart(pc, {
+      type:'bar',
+      data:{
+        labels:['Año 1','Año 2','Año 3','Año 4 (proy.)','Año 5 (proy.)','Año 6 (opt.)'],
+        datasets:[
+          {label:'Ingresos',data:[y[0].rev,y[1].rev,y[2].rev,null,null,null],backgroundColor:'#1d4ed8',borderRadius:4},
+          {label:'Proyección',data:[null,null,null,p4,p5,p6],backgroundColor:'rgba(29,78,216,.25)',borderRadius:4},
+          {label:'EBITDA',data:[y[0].ebitda,y[1].ebitda,y[2].ebitda,null,null,null],type:'line',borderColor:'#10b981',backgroundColor:'transparent',borderWidth:2,pointBackgroundColor:'#10b981',tension:.3}
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw?fmtK(ctx.raw):null}}},scales:{y:{ticks:{callback:v=>fmtK(v),font:{size:11},color:'#94a3b8'},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:10},color:'#94a3b8',autoSkip:false}}}}
+    });
+    const sc = document.getElementById('scoreChart');
+    if (sc) scoreI = new Chart(sc, {
+      type:'doughnut',
+      data:{datasets:[{data:[score,100-score],backgroundColor:['#1d4ed8','rgba(0,0,0,.06)'],borderWidth:0}]},
+      options:{responsive:false,cutout:'72%',plugins:{legend:{display:false},tooltip:{enabled:false}}}
+    });
+  }, 60);
+}
+
+// ── DEMO DATA ────────────────────────────────────────────────────
+function demoData() {
+  return [
+    {id:1,name:'Alex Ramírez',company:'TechSol MX',email:'alex@techsol.mx',whatsapp:'529991234567',sector:'Tecnología / SaaS',employees:'26–50',package:'entrepreneur',package_amount:499,payment_status:'paid',
+     y1_revenue:1249990,y1_cogs:221990,y1_payroll:200000,y1_marketing:65000,y1_tech:55000,y1_other:99000,
+     y2_revenue:1300000,y2_cogs:240000,y2_payroll:210000,y2_marketing:76000,y2_tech:65000,y2_other:101000,
+     y3_revenue:1450000,y3_cogs:260000,y3_payroll:220000,y3_marketing:89000,y3_tech:75000,y3_other:120000,
+     created_at:new Date().toISOString()},
+    {id:2,name:'María López',company:'Distribuidora Norte',email:'mlopez@dnorte.com',whatsapp:'523311234567',sector:'Comercio / Retail',employees:'11–25',package:'self',package_amount:299,payment_status:'paid',
+     y1_revenue:850000,y1_cogs:380000,y1_payroll:120000,y1_marketing:30000,y1_tech:15000,y1_other:45000,
+     y2_revenue:920000,y2_cogs:410000,y2_payroll:130000,y2_marketing:35000,y2_tech:18000,y2_other:48000,
+     y3_revenue:1010000,y3_cogs:440000,y3_payroll:140000,y3_marketing:42000,y3_tech:20000,y3_other:52000,
+     created_at:new Date(Date.now()-86400000).toISOString()},
+    {id:3,name:'Carlos Fuentes',company:'ConsultPro GDL',email:'cfuentes@consultpro.mx',whatsapp:'523319876543',sector:'Servicios profesionales',employees:'11–25',package:'enterprise',package_amount:999,payment_status:'paid',
+     y1_revenue:620000,y1_cogs:55000,y1_payroll:180000,y1_marketing:25000,y1_tech:30000,y1_other:40000,
+     y2_revenue:710000,y2_cogs:62000,y2_payroll:195000,y2_marketing:32000,y2_tech:35000,y2_other:44000,
+     y3_revenue:820000,y3_cogs:72000,y3_payroll:210000,y3_marketing:40000,y3_tech:42000,y3_other:50000,
+     created_at:new Date(Date.now()-172800000).toISOString()}
+  ];
+}
+
+// ── AUTO-REFRESH cada 30s cuando hay Supabase conectado ──────────
+// AUTO-REFRESH: solo recarga la lista, no interrumpe la vista activa
+setInterval(() => {
+  // Solo refresca el sidebar, no toca el análisis del cliente activo
+  if (localStorage.getItem('vb_url')) {
+    const saved = activeIdx;
+    cargarDeSupabase().then(() => {
+      // Restaurar la selección activa sin perder el análisis visible
+      if (saved !== null && allClients[saved]) {
+        document.querySelectorAll('.ci').forEach(el => el.classList.remove('active'));
+        const el = document.getElementById('ci-' + saved);
+        if (el) el.classList.add('active');
+      }
+    });
+  }
+}, 30000);
+</script>
+</body>
+</html>

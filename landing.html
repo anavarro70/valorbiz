@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ValorBiz — Valuación Profesional de Negocios</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+:root{--navy:#0b1f4b;--navy2:#122660;--accent:#1d4ed8;--gold:#f59e0b;--green:#10b981;--red:#ef4444;--surface:#f8f9fc;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--font:'Sora',sans-serif;--mono:'DM Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:#fff;color:var(--text);}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:62px;background:rgba(11,31,75,0.97);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.07);}
+.logo{font-size:19px;font-weight:700;color:#fff;letter-spacing:-.3px;}.logo span{color:var(--gold);}
+.nav-cta{padding:8px 20px;background:var(--gold);color:var(--navy);border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);transition:background .2s;}
+.nav-cta:hover{background:#fbbf24;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1a3a8f 100%);min-height:92vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(62px + 4rem) 2rem 4rem;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;opacity:.04;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:44px 44px;}
+.hero-glow{position:absolute;bottom:-20%;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(29,78,216,.3) 0%,transparent 70%);pointer-events:none;}
+.hero-content{position:relative;z-index:1;max-width:740px;}
+.badge-pill{display:inline-block;background:rgba(245,158,11,.15);color:var(--gold);border:1px solid rgba(245,158,11,.3);border-radius:99px;font-size:11px;font-weight:600;padding:5px 16px;margin-bottom:1.5rem;letter-spacing:.07em;text-transform:uppercase;}
+h1{font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:700;color:#fff;line-height:1.12;letter-spacing:-1.5px;margin-bottom:1.25rem;}
+h1 span{color:var(--gold);}
+.hero p{font-size:18px;color:rgba(255,255,255,.6);line-height:1.75;margin-bottom:2.5rem;max-width:580px;margin-left:auto;margin-right:auto;}
+.cta-btn{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--navy);font-weight:700;font-size:16px;padding:15px 36px;border-radius:9px;border:none;cursor:pointer;font-family:var(--font);box-shadow:0 8px 28px rgba(245,158,11,.4);transition:transform .2s,background .2s;}
+.cta-btn:hover{background:#fbbf24;transform:translateY(-2px);}
+.hero-note{font-size:12px;color:rgba(255,255,255,.35);margin-top:1rem;}
+
+/* STATS */
+.stats{background:#fff;border-bottom:1px solid var(--border);display:flex;justify-content:center;flex-wrap:wrap;}
+.stat{padding:1.75rem 3rem;text-align:center;border-right:1px solid var(--border);}
+.stat:last-child{border-right:none;}
+.stat-n{font-size:28px;font-weight:700;color:var(--navy);}
+.stat-l{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* HOOK */
+.hook{background:#fff;padding:4.5rem 2rem;border-bottom:1px solid var(--border);text-align:center;}
+.hook-inner{max-width:780px;margin:0 auto;}
+
+/* PREVIEW */
+.preview{background:var(--navy);padding:4.5rem 2rem;}
+.preview-inner{max-width:860px;margin:0 auto;}
+.preview-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:1.75rem;}
+.pc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:1.5rem;text-align:center;}
+.pc.danger{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25);}
+.pc-icon{font-size:32px;margin-bottom:8px;}
+.pc-lbl{font-size:11px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.pc-val{font-size:26px;font-weight:700;font-family:var(--mono);}
+.pc-sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:4px;}
+
+/* PAIN */
+.pain{background:var(--surface);padding:4.5rem 2rem;border-bottom:1px solid var(--border);}
+.pain-inner{max-width:960px;margin:0 auto;}
+.pain-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:2.5rem 0;}
+.pain-card{background:#fff;border:1px solid var(--border);border-left:3px solid var(--red);border-radius:10px;padding:1.25rem 1.5rem;}
+.pain-icon{font-size:22px;margin-bottom:10px;}
+.pain-card h3{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:7px;}
+.pain-card p{font-size:13px;color:var(--muted);line-height:1.65;}
+.pain-cta-box{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);border-radius:14px;padding:2.5rem;text-align:center;}
+
+/* FEATURES */
+.features{padding:5rem 2rem;}
+.features-inner{max-width:1080px;margin:0 auto;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:2.5rem;}
+.feat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.5rem;transition:box-shadow .2s,transform .2s;}
+.feat:hover{box-shadow:0 8px 24px rgba(0,0,0,.07);transform:translateY(-2px);}
+.feat-icon{width:44px;height:44px;border-radius:10px;background:rgba(29,78,216,.08);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:1rem;}
+.feat h3{font-size:15px;font-weight:600;margin-bottom:7px;}
+.feat p{font-size:13px;color:var(--muted);line-height:1.65;}
+
+/* PAQUETES */
+.paquetes{background:var(--surface);padding:5rem 2rem;}
+.paquetes-inner{max-width:1020px;margin:0 auto;}
+.pkg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;margin-top:2.5rem;}
+.pkg{background:#fff;border:1px solid var(--border);border-radius:14px;padding:2rem;position:relative;}
+.pkg.featured{border:2px solid var(--accent);box-shadow:0 8px 32px rgba(29,78,216,.12);}
+.pkg-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 14px;border-radius:99px;white-space:nowrap;}
+.pkg-name{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.pkg-price{font-size:38px;font-weight:700;color:var(--navy);letter-spacing:-1px;line-height:1;}
+.pkg-price sup{font-size:18px;vertical-align:super;}
+.pkg-price sub{font-size:13px;font-weight:400;color:var(--muted);}
+.pkg-period{font-size:12px;color:var(--muted);margin:4px 0 12px;}
+.pkg-desc{font-size:13px;color:var(--muted);margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);line-height:1.6;}
+.pkg-features{list-style:none;margin-bottom:1.75rem;}
+.pkg-features li{font-size:13px;color:var(--text);padding:7px 0;border-bottom:1px solid #f8fafc;display:flex;align-items:flex-start;gap:8px;line-height:1.5;}
+.pkg-features li:last-child{border-bottom:none;}
+.pkg-features li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px;}
+.pkg-btn{width:100%;padding:13px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:var(--font);transition:all .2s;}
+.pkg-btn.primary{background:var(--accent);color:#fff;}
+.pkg-btn.primary:hover{background:#1a45c5;}
+.pkg-btn.outline{background:transparent;color:var(--navy);border:1.5px solid var(--border);}
+.pkg-btn.outline:hover{border-color:var(--accent);color:var(--accent);}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);overflow-y:auto;padding:2rem 1rem;}
+.overlay.open{display:flex;align-items:flex-start;justify-content:center;}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:800px;overflow:hidden;margin:auto;}
+.modal-nav{background:var(--navy);padding:1.25rem 1.75rem;display:flex;align-items:center;justify-content:space-between;}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:24px;cursor:pointer;line-height:1;padding:0;}
+.modal-close:hover{color:#fff;}
+
+/* STEPS BAR */
+.steps{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;}
+.step{flex:1;min-width:90px;padding:13px 6px;text-align:center;font-size:11px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.step.active{color:var(--accent);border-bottom-color:var(--accent);}
+.step.done{color:var(--green);border-bottom-color:var(--green);}
+
+/* STEP BODIES */
+.step-body{display:none;padding:1.75rem;}
+.step-body.active{display:block;}
+
+/* FORM ELEMENTS */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.fg label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.fg input,.fg select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 13px;font-size:14px;color:var(--text);font-family:var(--font);outline:none;transition:border .2s;-webkit-appearance:none;}
+.fg input:focus,.fg select:focus{border-color:var(--accent);background:#fff;}
+.fg input::placeholder{color:#b0b8c8;}
+
+/* YEAR BLOCKS */
+.yr-block{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin-bottom:12px;}
+.yr-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.yr-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.yr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+
+/* PACKAGE SELECT */
+.pkg-sel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem;}
+.pkg-sel{border:1.5px solid var(--border);border-radius:10px;padding:1rem .75rem;cursor:pointer;transition:all .2s;text-align:center;}
+.pkg-sel:hover{border-color:var(--accent);}
+.pkg-sel.selected{border-color:var(--accent);background:rgba(29,78,216,.05);}
+.pkg-sel-name{font-size:13px;font-weight:700;color:var(--navy);}
+.pkg-sel-price{font-size:20px;font-weight:700;color:var(--accent);margin:4px 0;font-family:var(--mono);}
+.pkg-sel-desc{font-size:11px;color:var(--muted);}
+
+/* PAYMENT */
+#card-element{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 13px;margin-top:6px;}
+#card-errors{color:var(--red);font-size:13px;margin-top:6px;min-height:18px;}
+.summary-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1.25rem;}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);}
+.sum-row:last-child{border-bottom:none;font-weight:700;font-size:15px;}
+.sum-key{color:var(--muted);}
+
+/* CALENDLY STEP */
+.cal-intro{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center;margin-bottom:1.25rem;}
+.cal-intro h3{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:.5rem;}
+.cal-intro p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem;}
+.cal-embed{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#fff;}
+
+/* STEP FOOTER */
+.step-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);}
+.btn-back{padding:10px 22px;background:var(--surface);border:1px solid var(--border);border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--muted);}
+.btn-back:hover{border-color:var(--muted);}
+.btn-next{padding:10px 28px;background:var(--accent);color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);transition:background .2s;}
+.btn-next:hover{background:#1a45c5;}
+.btn-next:disabled{opacity:.55;cursor:not-allowed;}
+
+/* THANKS */
+.thanks{text-align:center;padding:3rem 2rem;}
+.thanks-icon{font-size:56px;margin-bottom:1rem;}
+.thanks h2{font-size:1.6rem;font-weight:700;color:var(--navy);margin-bottom:.75rem;}
+.thanks p{font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:2rem;}
+.go-dash{display:inline-block;background:var(--accent);color:#fff;padding:13px 36px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;border:none;font-family:var(--font);transition:background .2s;}
+.go-dash:hover{background:#1a45c5;}
+
+.err-msg{color:var(--red);font-size:13px;margin-top:8px;display:none;}
+
+/* SECTION TAG */
+.tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);}
+
+footer{background:var(--navy);color:rgba(255,255,255,.4);text-align:center;padding:1.5rem;font-size:12px;}
+
+@media(max-width:640px){
+  .fgrid,.yr-grid,.pkg-sel-grid{grid-template-columns:1fr;}
+  .stat{flex:1 0 50%;border-right:none;border-bottom:1px solid var(--border);}
+  h1{letter-spacing:-.5px;}
+  .step{font-size:10px;padding:11px 4px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Valor<span>Biz</span></div>
+  <button class="nav-cta" onclick="openModal(null)">Solicitar valuación</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="badge-pill">🏆 Plataforma #1 valuación de negocios</div>
+    <h1>Descubre el <span>valor real</span><br>de tu empresa</h1>
+    <p>Captura 3 años de datos históricos y obtén al instante un análisis financiero de nivel institucional: EBITDA, proyecciones, valuación y score de vendibilidad.</p>
+    <button class="cta-btn" onclick="openModal(null)">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Solicitar mi valuación
+    </button>
+    <p class="hero-note">Resultados en segundos · 100% confidencial</p>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-n">+120</div><div class="stat-l">Negocios analizados</div></div>
+  <div class="stat"><div class="stat-n">$4.8B</div><div class="stat-l">En valor calculado</div></div>
+  <div class="stat"><div class="stat-n">+30%</div><div class="stat-l">Mejora promedio de márgenes</div></div>
+  <div class="stat"><div class="stat-n">98%</div><div class="stat-l">Satisfacción de clientes</div></div>
+</div>
+
+<!-- HOOK -->
+<section class="hook">
+  <div class="hook-inner">
+    <div style="display:inline-block;background:rgba(239,68,68,.08);color:#dc2626;border:1px solid rgba(239,68,68,.2);border-radius:99px;font-size:11px;font-weight:700;padding:5px 16px;margin-bottom:1.5rem;letter-spacing:.07em;text-transform:uppercase;">⚠️ Lo que ningún dueño de negocio debería ignorar</div>
+    <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;color:var(--navy);letter-spacing:-1px;line-height:1.2;margin-bottom:1.25rem;">Tu negocio podría valer más de lo que crees… <span style="color:var(--red);">o estar perdiendo dinero sin que lo veas.</span></h2>
+    <p style="font-size:18px;color:var(--muted);line-height:1.8;margin-bottom:2rem;max-width:640px;margin-left:auto;margin-right:auto;">Descubre en minutos cuánto vale realmente tu empresa, cuánto puedes crecer y qué decisiones te están costando dinero.</p>
+    <button class="cta-btn" onclick="openModal(null)" style="margin-bottom:1.25rem;">👉 Ver mi valoración ahora</button>
+    <div style="display:flex;align-items:center;justify-content:center;gap:2rem;flex-wrap:wrap;margin-top:.5rem;">
+      <span style="font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;"><span style="color:var(--green);font-size:16px;">✓</span>+120 negocios analizados</span>
+      <span style="font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;"><span style="color:var(--green);font-size:16px;">✓</span>Mejora promedio de márgenes <strong style="color:var(--navy);">+30%</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- PREVIEW -->
+<section class="preview">
+  <div class="preview-inner">
+    <div style="text-align:center;margin-bottom:2.5rem;">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;">Imagina ver esto en segundos</div>
+      <h2 style="font-size:clamp(1.7rem,3.5vw,2.4rem);font-weight:700;color:#fff;letter-spacing:-.5px;">Claridad total sobre tu negocio,<br>sin contadores ni Excel complejo</h2>
+    </div>
+    <div class="preview-cards">
+      <div class="pc"><div class="pc-icon">💰</div><div class="pc-lbl">Valor estimado hoy</div><div class="pc-val" style="color:var(--gold);">$1,200,000</div><div class="pc-sub">Basado en 3 métodos profesionales</div></div>
+      <div class="pc"><div class="pc-icon">📈</div><div class="pc-lbl">Proyección 5–10 años</div><div class="pc-val" style="color:var(--green);">$3,500,000</div><div class="pc-sub">Con tu tasa de crecimiento actual</div></div>
+      <div class="pc danger"><div class="pc-icon">⚠️</div><div class="pc-lbl">Problema detectado</div><div style="font-size:15px;font-weight:600;color:#fca5a5;line-height:1.5;">Costos creciendo más rápido que ingresos</div><div class="pc-sub">Acción recomendada incluida</div></div>
+    </div>
+    <div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:1.25rem 1.5rem;text-align:center;">
+      <p style="font-size:16px;color:rgba(255,255,255,.85);line-height:1.7;">Eso es exactamente lo que obtienes: <strong style="color:var(--gold);">claridad total sobre tu negocio</strong> sin necesidad de contadores, Excel complejo o semanas de análisis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN POINTS -->
+<section class="pain">
+  <div class="pain-inner">
+    <div style="text-align:center;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:10px;">¿Te identificas?</div>
+      <h2 style="font-size:clamp(1.7rem,3.5vw,2.4rem);font-weight:700;color:var(--navy);letter-spacing:-.5px;">La mayoría de los dueños de negocio<br>toman decisiones a ciegas</h2>
+    </div>
+    <div class="pain-cards">
+      <div class="pain-card"><div class="pain-icon">😰</div><h3>No saben si realmente son rentables</h3><p>Tienen ingresos pero no saben si su margen real es bueno o pésimo comparado con su industria.</p></div>
+      <div class="pain-card"><div class="pain-icon">📉</div><h3>No saben cuánto pueden escalar</h3><p>Quieren crecer pero no saben si su operación aguanta, o qué costo tendrá escalar sin romperse.</p></div>
+      <div class="pain-card"><div class="pain-icon">💸</div><h3>Pierden miles cada año sin verlo</h3><p>Categorías de gasto que crecen silenciosamente y se comen el margen sin que nadie lo detecte.</p></div>
+    </div>
+    <div class="pain-cta-box">
+      <h3 style="font-size:1.5rem;font-weight:700;color:#fff;margin-bottom:1rem;">Este sistema convierte tus números en decisiones claras</h3>
+      <p style="font-size:16px;color:rgba(255,255,255,.65);line-height:1.75;margin-bottom:1.25rem;max-width:580px;margin-left:auto;margin-right:auto;">Te muestra cuánto vale tu negocio hoy, cómo puede crecer en el futuro y, más importante, <strong style="color:var(--gold);">qué estás haciendo mal y cómo corregirlo.</strong></p>
+      <div style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:1rem 1.5rem;display:inline-block;margin-bottom:1.5rem;">
+        <p style="font-size:15px;color:rgba(255,255,255,.9);font-style:italic;">"No es un dashboard… es una forma de entender tu negocio de verdad."</p>
+      </div><br>
+      <p style="font-size:14px;color:rgba(255,255,255,.5);margin-bottom:1.5rem;">⏱ En menos de 30 minutos obtienes lo que normalmente tomaría días o semanas con un consultor.</p>
+      <button class="cta-btn" onclick="openModal(null)">👉 Descubrir cuánto vale mi negocio ahora</button>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="features-inner">
+    <div class="tag" style="margin-bottom:10px;">¿Qué obtienes?</div>
+    <h2 style="font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;color:var(--navy);letter-spacing:-.5px;margin-bottom:.75rem;">Análisis financiero de<br>nivel institucional</h2>
+    <p style="font-size:17px;color:var(--muted);line-height:1.75;max-width:560px;">Metodología de bancos de inversión y fondos de capital privado, ahora al alcance de tu empresa.</p>
+    <div class="feat-grid">
+      <div class="feat"><div class="feat-icon">📊</div><h3>EBITDA & Márgenes</h3><p>EBITDA normalizado, SDE y todos los márgenes de rentabilidad calculados año por año.</p></div>
+      <div class="feat"><div class="feat-icon">💰</div><h3>Valuación Ponderada</h3><p>3 métodos simultáneos: EBITDA, SDE y Revenue con ponderación según el perfil del negocio.</p></div>
+      <div class="feat"><div class="feat-icon">📈</div><h3>Proyecciones 3 Años</h3><p>Proyecciones basadas en tu CAGR histórico: escenario conservador, base y optimista.</p></div>
+      <div class="feat"><div class="feat-icon">🛡️</div><h3>Score de Vendibilidad</h3><p>Calificación 0–100 que mide qué tan atractivo es tu negocio para compradores e inversores.</p></div>
+      <div class="feat"><div class="feat-icon">⚠️</div><h3>Análisis de Riesgos</h3><p>Factores que suman o restan valor desde la perspectiva de un comprador sofisticado.</p></div>
+      <div class="feat"><div class="feat-icon">📋</div><h3>P&L Reconstruido</h3><p>Estado de resultados normalizado con tendencias y alertas por categoría de gasto.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAQUETES -->
+<section class="paquetes" id="paquetes">
+  <div class="paquetes-inner">
+    <div style="text-align:center;">
+      <div class="tag" style="margin-bottom:10px;">Planes</div>
+      <h2 style="font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;color:var(--navy);letter-spacing:-.5px;">Elige tu paquete</h2>
+    </div>
+    <div class="pkg-grid">
+      <div class="pkg">
+        <div class="pkg-name">Self</div>
+        <div class="pkg-price"><sup>$</sup>299<sub> USD</sub></div>
+        <div class="pkg-period">pago único</div>
+        <div class="pkg-desc">Accede tú mismo a la herramienta y genera el análisis completo de tu negocio de forma autónoma.</div>
+        <ul class="pkg-features">
+          <li>Acceso completo a la plataforma ValorBiz</li>
+          <li>EBITDA, márgenes y P&L reconstruido</li>
+          <li>3 métodos de valuación ponderados</li>
+          <li>Proyecciones financieras 3 años</li>
+          <li>Score de vendibilidad 0–100</li>
+          <li>Análisis de riesgos y oportunidades</li>
+          <li>Soporte por email</li>
+        </ul>
+        <button class="pkg-btn outline" onclick="openModal('self')">Comenzar ahora</button>
+      </div>
+      <div class="pkg featured">
+        <div class="pkg-badge">⭐ Más popular</div>
+        <div class="pkg-name">Entrepreneur</div>
+        <div class="pkg-price"><sup>$</sup>499<sub> USD</sub></div>
+        <div class="pkg-period">pago único</div>
+        <div class="pkg-desc">Todo el análisis de la plataforma más 6 horas de consultoría directa (4 horas + 2 de regalo).</div>
+        <ul class="pkg-features">
+          <li>Todo lo incluido en Self</li>
+          <li>6 horas de sesión contigo <span style="background:#fef3c7;color:#92400e;font-size:10px;padding:1px 7px;border-radius:99px;font-weight:700;margin-left:4px;">4+2 gratis</span></li>
+          <li>Revisión y validación del análisis</li>
+          <li>Estrategia de mejora de márgenes</li>
+          <li>Plan de acción para aumentar el valor</li>
+          <li>Soporte prioritario WhatsApp</li>
+        </ul>
+        <button class="pkg-btn primary" onclick="openModal('entrepreneur')">Quiero este plan</button>
+      </div>
+      <div class="pkg">
+        <div class="pkg-name">Enterprise</div>
+        <div class="pkg-price"><sup>$</sup>999<sub>+ USD</sub></div>
+        <div class="pkg-period">precio según proyecto</div>
+        <div class="pkg-desc">Para proyectos complejos que requieren análisis profundo y propuesta detallada a medida.</div>
+        <ul class="pkg-features">
+          <li>Todo lo incluido en Entrepreneur</li>
+          <li>Assessment completo del proyecto</li>
+          <li>Propuesta detallada personalizada</li>
+          <li>Valuación multi-entidad o multi-año</li>
+          <li>Carta ejecutiva para fondos e inversores</li>
+          <li>Acompañamiento durante el proceso</li>
+          <li>Precio final: caso por caso</li>
+        </ul>
+        <button class="pkg-btn outline" onclick="openModal('enterprise')">Solicitar propuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 ValorBiz · Todos los derechos reservados · contacto@valorbiz.mx</footer>
+
+<!-- ═══ MODAL 4 PASOS ═══ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-nav">
+      <div class="logo">Valor<span>Biz</span></div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+
+    <!-- BARRA DE PASOS -->
+    <div class="steps">
+      <div class="step active" id="s1">1 · Datos personales</div>
+      <div class="step"        id="s2">2 · Financieros</div>
+      <div class="step"        id="s3">3 · Paquete & Pago</div>
+      <div class="step"        id="s4">4 · Agendar cita</div>
+    </div>
+
+    <!-- PASO 1: DATOS PERSONALES -->
+    <div class="step-body active" id="step1">
+      <div class="fgrid">
+        <div class="fg"><label>Nombre completo *</label><input id="f-name" type="text" placeholder="Juan García"/></div>
+        <div class="fg"><label>Empresa *</label><input id="f-company" type="text" placeholder="Mi Empresa S.A."/></div>
+        <div class="fg"><label>Email *</label><input id="f-email" type="email" placeholder="juan@empresa.com"/></div>
+        <div class="fg"><label>WhatsApp</label><input id="f-wa" type="text" placeholder="+52 999 000 0000"/></div>
+        <div class="fg"><label>Sector / Industria</label>
+          <select id="f-sector">
+            <option value="">Selecciona...</option>
+            <option>Tecnología / SaaS</option><option>Comercio / Retail</option>
+            <option>Manufactura</option><option>Servicios profesionales</option>
+            <option>Salud</option><option>Educación</option>
+            <option>Alimentos y bebidas</option><option>Construcción</option><option>Otro</option>
+          </select>
+        </div>
+        <div class="fg"><label>N° de empleados</label>
+          <select id="f-emp">
+            <option value="">Selecciona...</option>
+            <option>1–10</option><option>11–25</option><option>26–50</option><option>51–100</option><option>100+</option>
+          </select>
+        </div>
+      </div>
+      <div class="err-msg" id="err1">Completa nombre, empresa y email para continuar.</div>
+      <div class="step-foot">
+        <button class="btn-next" onclick="goStep(2)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- PASO 2: DATOS HISTÓRICOS -->
+    <div class="step-body" id="step2">
+      <div class="yr-block">
+        <div class="yr-title"><div class="yr-dot"></div>Año 1 (más antiguo)</div>
+        <div class="yr-grid">
+          <div class="fg"><label>Ingresos $</label><input type="number" id="y1r" placeholder="1,250,000"/></div>
+          <div class="fg"><label>COGS $</label><input type="number" id="y1c" placeholder="220,000"/></div>
+          <div class="fg"><label>Nómina $</label><input type="number" id="y1p" placeholder="200,000"/></div>
+          <div class="fg"><label>Marketing $</label><input type="number" id="y1m" placeholder="65,000"/></div>
+          <div class="fg"><label>Tech / TI $</label><input type="number" id="y1t" placeholder="55,000"/></div>
+          <div class="fg"><label>Otros gastos $</label><input type="number" id="y1o" placeholder="99,000"/></div>
+        </div>
+      </div>
+      <div class="yr-block">
+        <div class="yr-title"><div class="yr-dot"></div>Año 2</div>
+        <div class="yr-grid">
+          <div class="fg"><label>Ingresos $</label><input type="number" id="y2r" placeholder="1,300,000"/></div>
+          <div class="fg"><label>COGS $</label><input type="number" id="y2c" placeholder="240,000"/></div>
+          <div class="fg"><label>Nómina $</label><input type="number" id="y2p" placeholder="210,000"/></div>
+          <div class="fg"><label>Marketing $</label><input type="number" id="y2m" placeholder="76,000"/></div>
+          <div class="fg"><label>Tech / TI $</label><input type="number" id="y2t" placeholder="65,000"/></div>
+          <div class="fg"><label>Otros gastos $</label><input type="number" id="y2o" placeholder="101,000"/></div>
+        </div>
+      </div>
+      <div class="yr-block">
+        <div class="yr-title"><div class="yr-dot"></div>Año 3 (más reciente)</div>
+        <div class="yr-grid">
+          <div class="fg"><label>Ingresos $</label><input type="number" id="y3r" placeholder="1,450,000"/></div>
+          <div class="fg"><label>COGS $</label><input type="number" id="y3c" placeholder="260,000"/></div>
+          <div class="fg"><label>Nómina $</label><input type="number" id="y3p" placeholder="220,000"/></div>
+          <div class="fg"><label>Marketing $</label><input type="number" id="y3m" placeholder="89,000"/></div>
+          <div class="fg"><label>Tech / TI $</label><input type="number" id="y3t" placeholder="75,000"/></div>
+          <div class="fg"><label>Otros gastos $</label><input type="number" id="y3o" placeholder="120,000"/></div>
+        </div>
+      </div>
+      <div class="err-msg" id="err2">Ingresa los ingresos de los 3 años para continuar.</div>
+      <div class="step-foot">
+        <button class="btn-back" onclick="goStep(1)">← Atrás</button>
+        <button class="btn-next" onclick="goStep(3)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- PASO 3: PAQUETE & PAGO -->
+    <div class="step-body" id="step3">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Confirma tu plan:</p>
+      <div class="pkg-sel-grid">
+        <div class="pkg-sel" id="ps-self" onclick="selectPkg('self')">
+          <div class="pkg-sel-name">Self</div>
+          <div class="pkg-sel-price">$299</div>
+          <div class="pkg-sel-desc">Acceso autónomo</div>
+        </div>
+        <div class="pkg-sel selected" id="ps-entrepreneur" onclick="selectPkg('entrepreneur')">
+          <div class="pkg-sel-name">⭐ Entrepreneur</div>
+          <div class="pkg-sel-price">$499</div>
+          <div class="pkg-sel-desc">Con 6h consultoría</div>
+        </div>
+        <div class="pkg-sel" id="ps-enterprise" onclick="selectPkg('enterprise')">
+          <div class="pkg-sel-name">Enterprise</div>
+          <div class="pkg-sel-price">$999+</div>
+          <div class="pkg-sel-desc">Caso por caso</div>
+        </div>
+      </div>
+      <div class="summary-box" id="summary-box"></div>
+      <div class="fg" style="margin-bottom:6px;"><label>Datos de tarjeta</label></div>
+      <div id="card-element"></div>
+      <div id="card-errors"></div>
+      <div class="err-msg" id="err3">Verifica los datos de tu tarjeta.</div>
+      <div class="step-foot">
+        <button class="btn-back" onclick="goStep(2)">← Atrás</button>
+        <button class="btn-next" id="pay-btn" onclick="processPay()">💳 Pagar y continuar</button>
+      </div>
+    </div>
+
+    <!-- PASO 4: AGENDAR CITA EN CALENDLY -->
+    <div class="step-body" id="step4">
+      <div class="cal-intro">
+        <div style="font-size:36px;margin-bottom:.5rem;">📅</div>
+        <h3>¡Pago confirmado! Agenda tu cita de revisión</h3>
+        <p>Tu análisis financiero ya está listo. Ahora agenda una sesión para revisar los resultados juntos y definir el plan de acción para tu negocio.</p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:1.5rem;flex-wrap:wrap;font-size:13px;color:var(--muted);">
+          <span>✅ Pago confirmado</span>
+          <span>📊 Análisis generado</span>
+          <span>📞 Sesión incluida en tu plan</span>
+        </div>
+      </div>
+      <!-- CALENDLY: botón directo, sin iframe ni widget externo -->
+      <div class="cal-embed" id="calendly-container">
+        <div style="text-align:center;padding:2.5rem 2rem;">
+          <div style="font-size:56px;margin-bottom:1rem;">📅</div>
+          <h3 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:.75rem;">Elige el horario que mejor te convenga</h3>
+          <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:1.75rem;max-width:420px;margin-left:auto;margin-right:auto;">
+            Al hacer clic se abrirá tu calendario de citas en Calendly.<br>
+            Tu nombre y email ya estarán pre-llenados automáticamente.
+          </p>
+          <a id="calendly-link" href="#" target="_blank"
+            style="display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;padding:15px 36px;border-radius:9px;font-size:16px;font-weight:700;text-decoration:none;font-family:var(--font);box-shadow:0 8px 24px rgba(29,78,216,.25);transition:background .2s;">
+            📅 Agendar mi cita ahora
+          </a>
+          <p style="font-size:12px;color:var(--muted);margin-top:1rem;">Se abre en una nueva pestaña · Toma menos de 2 minutos</p>
+          <div style="margin-top:1.75rem;padding-top:1.75rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:1.5rem;flex-wrap:wrap;font-size:13px;color:var(--muted);">
+            <span>✅ Tu análisis ya está listo</span>
+            <span>🔒 Sesión 100% confidencial</span>
+            <span>⏱ 30–60 min según tu plan</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-foot" style="justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;color:var(--muted);">¿Ya agendaste? Puedes continuar</span>
+        <button class="btn-next" onclick="irAlDashboard()">Ver mi análisis financiero →</button>
+      </div>
+    </div>
+
+    <!-- PANTALLA FINAL (fallback si cierran sin agendar) -->
+    <div class="thanks" id="step-thanks" style="display:none;">
+      <div class="thanks-icon">🎉</div>
+      <h2>¡Todo listo!</h2>
+      <p>Tu pago fue confirmado y tu análisis financiero está listo.<br>Recuerda agendar tu cita de revisión en Calendly.</p>
+      <button class="go-dash" onclick="irAlDashboard()">Ver mi análisis financiero →</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// CONFIGURA ESTAS 4 VARIABLES — todo lo demás es automático
+// ════════════════════════════════════════════════════════════════
+const STRIPE_PK     = 'pk_test_TU_CLAVE_PUBLICA_AQUI';
+const SUPABASE_URL  = 'https://TU_PROYECTO.supabase.co';
+const SUPABASE_KEY  = 'TU_ANON_KEY_AQUI';
+const CALENDLY_URL  = 'https://calendly.com/abelardonavarro/new-meeting'; // ← pega tu link de Calendly
+const DASHBOARD_URL = 'dashboard.html';
+// ════════════════════════════════════════════════════════════════
+
+const PRICES = {
+  self:         { label: 'Self',         amount: 299 },
+  entrepreneur: { label: 'Entrepreneur', amount: 499 },
+  enterprise:   { label: 'Enterprise',   amount: 999 },
+};
+
+let stripe = null, cardElement = null, selectedPkg = 'entrepreneur';
+
+// ── Inicializar Stripe ────────────────────────────────────────
+window.addEventListener('load', () => {
+  if (!STRIPE_PK.includes('TU_CLAVE')) {
+    try {
+      stripe = Stripe(STRIPE_PK);
+      const els = stripe.elements();
+      cardElement = els.create('card', {
+        style: { base: { fontFamily: 'Sora,sans-serif', fontSize: '14px', color: '#0f172a' } }
+      });
+    } catch(e) { console.warn('Stripe:', e); }
+  }
+});
+
+function mountCard() {
+  const el = document.getElementById('card-element');
+  if (cardElement) {
+    try { cardElement.mount('#card-element'); } catch(e) {}
+    cardElement.on('change', e => {
+      document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+    });
+  } else {
+    el.innerHTML = '<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:10px 13px;font-size:13px;color:#92400e;">⚠️ Modo demo activo — configura tu Stripe PK para cobros reales.</div>';
+  }
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+function openModal(pkg) {
+  if (pkg) selectPkg(pkg);
+  document.getElementById('overlay').classList.add('open');
+  goStep(1);
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) closeModal();
+});
+
+// ── Navegación entre pasos ────────────────────────────────────
+function goStep(n) {
+  // Validar paso 1
+  if (n > 1) {
+    const ok = document.getElementById('f-name').value.trim()
+            && document.getElementById('f-email').value.trim()
+            && document.getElementById('f-company').value.trim();
+    if (!ok) { document.getElementById('err1').style.display = 'block'; goStepRaw(1); return; }
+    document.getElementById('err1').style.display = 'none';
+  }
+  // Validar paso 2
+  if (n > 2) {
+    const ok = parseFloat(document.getElementById('y1r').value)
+            && parseFloat(document.getElementById('y2r').value)
+            && parseFloat(document.getElementById('y3r').value);
+    if (!ok) { document.getElementById('err2').style.display = 'block'; goStepRaw(2); return; }
+    document.getElementById('err2').style.display = 'none';
+  }
+  // Al llegar al paso 3 montar Stripe y actualizar resumen
+  if (n === 3) {
+    updateSummary();
+    setTimeout(mountCard, 80);
+  }
+  // Al llegar al paso 4 cargar Calendly con datos del cliente
+  if (n === 4) {
+    loadCalendly();
+  }
+  goStepRaw(n);
+}
+
+function goStepRaw(n) {
+  [1,2,3,4].forEach(i => {
+    const body = document.getElementById('step' + i);
+    const tab  = document.getElementById('s' + i);
+    if (body) body.classList.toggle('active', i === n);
+    if (tab)  tab.className = 'step' + (i === n ? ' active' : i < n ? ' done' : '');
+  });
+  document.getElementById('step-thanks').style.display = 'none';
+  // Scroll al tope del modal
+  document.querySelector('.modal').scrollTop = 0;
+}
+
+// ── Selección de paquete ──────────────────────────────────────
+function selectPkg(pkg) {
+  selectedPkg = pkg;
+  ['self','entrepreneur','enterprise'].forEach(p =>
+    document.getElementById('ps-' + p).classList.toggle('selected', p === pkg)
+  );
+  updateSummary();
+}
+
+function updateSummary() {
+  const p       = PRICES[selectedPkg];
+  const name    = document.getElementById('f-name').value    || '—';
+  const company = document.getElementById('f-company').value || '—';
+  document.getElementById('summary-box').innerHTML = `
+    <div class="sum-row"><span class="sum-key">Cliente</span><span>${name} · ${company}</span></div>
+    <div class="sum-row"><span class="sum-key">Plan seleccionado</span><span>${p.label}</span></div>
+    <div class="sum-row"><span class="sum-key">Total a pagar</span><span>$${p.amount} USD</span></div>`;
+}
+
+// ── Calendly: construye link con datos pre-llenados ─────────
+function loadCalendly() {
+  const name    = encodeURIComponent(document.getElementById('f-name').value.trim());
+  const email   = encodeURIComponent(document.getElementById('f-email').value.trim());
+  const company = encodeURIComponent(document.getElementById('f-company').value.trim());
+  const pkg     = encodeURIComponent(PRICES[selectedPkg].label);
+
+  // Construye URL con datos del cliente pre-llenados
+  const url = CALENDLY_URL
+    + '?name='  + name
+    + '&email=' + email
+    + '&a1='    + company
+    + '&a2='    + pkg;
+
+  // Asigna el link al botón — el cliente hace clic y va directo a Calendly
+  const link = document.getElementById('calendly-link');
+  if (link) link.href = url;
+}
+
+// ── Recolección de datos del formulario ───────────────────────
+function collectData() {
+  const n = id => parseFloat(document.getElementById(id).value) || 0;
+  return {
+    name:           document.getElementById('f-name').value.trim(),
+    company:        document.getElementById('f-company').value.trim(),
+    email:          document.getElementById('f-email').value.trim(),
+    whatsapp:       document.getElementById('f-wa').value.trim(),
+    sector:         document.getElementById('f-sector').value,
+    employees:      document.getElementById('f-emp').value,
+    package:        selectedPkg,
+    package_amount: PRICES[selectedPkg].amount,
+    payment_status: 'paid',
+    y1_revenue:n('y1r'), y1_cogs:n('y1c'), y1_payroll:n('y1p'), y1_marketing:n('y1m'), y1_tech:n('y1t'), y1_other:n('y1o'),
+    y2_revenue:n('y2r'), y2_cogs:n('y2c'), y2_payroll:n('y2p'), y2_marketing:n('y2m'), y2_tech:n('y2t'), y2_other:n('y2o'),
+    y3_revenue:n('y3r'), y3_cogs:n('y3c'), y3_payroll:n('y3p'), y3_marketing:n('y3m'), y3_tech:n('y3t'), y3_other:n('y3o'),
+    created_at: new Date().toISOString()
+  };
+}
+
+// ── Guardar en Supabase ───────────────────────────────────────
+async function saveToSupabase(data) {
+  if (SUPABASE_URL.includes('TU_PROYECTO')) return; // modo demo
+  await fetch(`${SUPABASE_URL}/rest/v1/valuaciones`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify(data)
+  });
+}
+
+// ── Puente automático landing → dashboard (localStorage) ──────
+function bridgeData(data) {
+  // Token de sesión: el dashboard lo consume al abrirse
+  localStorage.setItem('vb_pending_client', JSON.stringify(data));
+  // Lista acumulativa: persiste aunque no haya Supabase
+  let all = [];
+  try { all = JSON.parse(localStorage.getItem('vb_all_clients') || '[]'); } catch(e) {}
+  data.id = Date.now();
+  all.unshift(data);
+  localStorage.setItem('vb_all_clients', JSON.stringify(all.slice(0, 200)));
+}
+
+// ── Proceso de pago ───────────────────────────────────────────
+async function processPay() {
+  const btn = document.getElementById('pay-btn');
+  btn.disabled = true;
+  btn.textContent = 'Procesando...';
+  document.getElementById('err3').style.display = 'none';
+
+  const data = collectData();
+
+  // 1. Guardar en Supabase (no bloquea si falla)
+  saveToSupabase(data).catch(e => console.warn('Supabase:', e.message));
+
+  // 2. Puente automático al dashboard
+  bridgeData(data);
+
+  // 3. Cobro con Stripe
+  if (stripe && cardElement && !STRIPE_PK.includes('TU_CLAVE')) {
+    const { error } = await stripe.createPaymentMethod({ type: 'card', card: cardElement });
+    if (error) {
+      document.getElementById('card-errors').textContent = error.message;
+      btn.disabled = false;
+      btn.textContent = '💳 Pagar y continuar';
+      return;
+    }
+    // PRODUCCIÓN: confirma el PaymentIntent desde tu backend
+    // const { clientSecret } = await (await fetch('/api/payment-intent', {
+    //   method:'POST', headers:{'Content-Type':'application/json'},
+    //   body: JSON.stringify({ amount: PRICES[selectedPkg].amount * 100 })
+    // })).json();
+    // const { error: confirmError } = await stripe.confirmCardPayment(clientSecret, {
+    //   payment_method: { card: cardElement }
+    // });
+    // if (confirmError) { ... }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '💳 Pagar y continuar';
+
+  // 4. Avanzar al paso 4: agendar cita en Calendly
+  goStep(4);
+}
+
+// ── Ir al dashboard ───────────────────────────────────────────
+function irAlDashboard() {
+  window.open(DASHBOARD_URL, '_blank');
+}
+</script>
+</body>
+</html>

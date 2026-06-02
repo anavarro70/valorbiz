@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "routes": [
+    { "src": "/", "dest": "/landing.html" },
+    { "src": "/dashboard", "dest": "/dashboard.html" },
+    { "src": "/dashboard.html", "dest": "/dashboard.html" },
+    { "src": "/landing", "dest": "/landing.html" },
+    { "src": "/landing.html", "dest": "/landing.html" }
+  ]
+}
